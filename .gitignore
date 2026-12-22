@@ -1,0 +1,34 @@
+# Bytecode / cache
+__pycache__/
+*.py[cod]
+
+# Secrets and local config (keep env.sample tracked)
+.env
+.env.*
+!env.sample
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Build / packaging
+build/
+dist/
+*.egg-info/
+
+# Test and tool caches
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
