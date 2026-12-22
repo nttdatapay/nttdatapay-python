@@ -1,68 +1,19 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from payment import initiate_payment
 from response import handle_response
-from config import NDPSI_JS_CDN_LINK
+from nttdata_payment import landing_page
 
-PORT = 8000
+PORT = 8001
 
 class MyHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/":
-            self.respond(f"""
-            <html>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <body>
-                <h2>NTTDATA Payment Gateway Demo</h2>
-
-                <button onclick="startPayment()">Start Payment</button>
-
-                <!-- Injected from Python -->
-                <script src="{NDPSI_JS_CDN_LINK}"></script>
-
-                <script>
-
-                // Event listener
-                window.addEventListener('message', function(event) {{
-                    const data = event.data;
-                    console.log("Event:", data);
-
-                    if (data === "cancelTransaction") {{
-                        console.log("Payment cancelled by user");
-                        alert("Payment cancelled");
-                    }}
-
-                    if (data === "sessionTimeout") {{
-                        console.log("Session timeout");
-                        alert("Session expired. Please try again.");
-                    }}
-                }});
-
-                function startPayment() {{
-                    fetch("/pay", {{ method: "POST" }})
-                        .then(res => res.json())
-                        .then(data => {{
-                            new AtomPaynetz({{
-                                atomTokenId: data.atomTokenId,
-                                merchId: data.merchId,
-                                custEmail: data.custEmail,
-                                custMobile: data.custMobile,
-                                returnUrl: data.returnUrl
-                            }}, "uat");
-                        }});
-                }}
-                </script>
-
-            </body>
-            </html>
-            """)
+            self.respond(landing_page())
         else:
             self.send_error(404)
 
     def do_POST(self):
-        if self.path == "/pay":
-            initiate_payment(self)
-        elif self.path == "/response":
+        if self.path == "/response":
             handle_response(self)
         else:
             self.send_error(404)
